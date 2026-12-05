@@ -30,6 +30,37 @@ The GitHub Action is scheduled for Monday at `12:00` in `Europe/Berlin` using Gi
 4. Workflow file:
    - `.github/workflows/weekly-mastodon-post.yml`
 
+## Docker
+
+1. Copy the example env file and fill in your token:
+   ```bash
+   cp .env.example .env
+   ```
+   Set `MASTODON_ACCESS_TOKEN` in `.env`. `DRY_RUN=true` in `.env` keeps runs safe by default.
+
+2. One-off run with Docker Compose:
+   ```bash
+   docker compose run --rm mastostats
+   ```
+   To post for real, override `DRY_RUN` for that run only:
+   ```bash
+   docker compose run --rm -e DRY_RUN=false mastostats
+   ```
+
+3. Plain Docker alternative:
+   ```bash
+   docker build -t mastostats .
+   docker run --rm --env-file .env mastostats
+   ```
+
+The container runs once and exits. To schedule it outside GitHub Actions, use host cron, for example for Monday at 12:00:
+
+```
+0 12 * * 1 cd /path/to/mastostats && docker compose run --rm mastostats
+```
+
+Cron uses the host's timezone, so the host must be set to `Europe/Berlin` (or add `CRON_TZ=Europe/Berlin` at the top of the crontab where supported). The cron line only posts for real if `DRY_RUN=false` is set in `.env`.
+
 ## Manual run
 
 Use `Actions > Weekly Mastodon Stats Post > Run workflow`:
