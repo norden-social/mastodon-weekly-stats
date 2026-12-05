@@ -1,0 +1,7 @@
+services:
+  mastostats:
+    build: .
+    image: mastostats:latest
+    env_file:
+      - .env
+    restart: "no"
